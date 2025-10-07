@@ -21,6 +21,30 @@ class Student:
         else:
             return "Ошибка"
 
+    def add_courses(self, course_name):
+        self.finished_courses.append(course_name)
+
+    def __str__(self):
+        all_grades = []
+        for course_grades in self.grades.values():
+            all_grades.extend(course_grades)
+        avg_grade = sum(all_grades) / len(all_grades) if all_grades else 0
+        courses_in_progress_str = ", ".join(self.courses_in_progress)
+
+        # Проверяем есть ли завершенные курсы
+        if self.finished_courses:
+            finished_courses_str = ", ".join(self.finished_courses)
+        else:
+            finished_courses_str = "Завершенных курсов нет"
+
+        return (
+            f"Имя: {self.name}\n"
+            f"Фамилия: {self.surname}\n"
+            f"Средняя оценка за домашние задания: {avg_grade:.1f}\n"
+            f"Курсы в процессе изучения: {courses_in_progress_str}\n"
+            f"Завершенные курсы: {finished_courses_str}"
+        )
+
 
 class Mentor:
     def __init__(self, name, surname):
@@ -28,11 +52,26 @@ class Mentor:
         self.surname = surname
         self.courses_attached = []
 
+    def __str__(self):
+        return f"Имя: {self.name}\nФамилия: {self.surname}"
+
 
 class Lecturer(Mentor):
     def __init__(self, name, surname):
         super().__init__(name, surname)
         self.grades = {}
+
+    def get_average_grade(self):  # ДОБАВИТЬ ЭТОТ МЕТОД
+        all_grades = [grade for grades in self.grades.values() for grade in grades]
+        return sum(all_grades) / len(all_grades) if all_grades else 0
+
+    def __str__(self):
+        avg_grade = self.get_average_grade()  # Использовать метод
+        return (
+            f"Имя: {self.name}\n"
+            f"Фамилия: {self.surname}\n"
+            f"Средняя оценка: {avg_grade:.1f}"
+        )
 
 
 class Reviewer(Mentor):
@@ -49,6 +88,10 @@ class Reviewer(Mentor):
         else:
             return "Ошибка"
 
+    def __str__(self):
+
+        return f"Имя: {self.name}\n" f"Фамилия: {self.surname}"
+
 
 lecturer = Lecturer("Иван", "Иванов")
 reviewer = Reviewer("Пётр", "Петров")
@@ -58,9 +101,9 @@ student.courses_in_progress += ["Python", "Java"]
 lecturer.courses_attached += ["Python", "C++"]
 reviewer.courses_attached += ["Python", "C++"]
 
-print(student.rate_lecture(lecturer, "Python", 7))  # None
-print(student.rate_lecture(lecturer, "Java", 8))  # Ошибка
-print(student.rate_lecture(lecturer, "С++", 8))  # Ошибка
-print(student.rate_lecture(reviewer, "Python", 6))  # Ошибка
 
-print(lecturer.grades)  # {'Python': [7]}
+print(student)
+print("===========")
+print(reviewer)
+print("===========")
+print(lecturer)
