@@ -30,8 +30,6 @@ class Student:
             all_grades.extend(course_grades)
         avg_grade = sum(all_grades) / len(all_grades) if all_grades else 0
         courses_in_progress_str = ", ".join(self.courses_in_progress)
-
-        # Проверяем есть ли завершенные курсы
         if self.finished_courses:
             finished_courses_str = ", ".join(self.finished_courses)
         else:
@@ -45,6 +43,25 @@ class Student:
             f"Завершенные курсы: {finished_courses_str}"
         )
 
+    def get_average_grade(self):
+        all_grades = [grade for grades in self.grades.values() for grade in grades]
+        return sum(all_grades) / len(all_grades) if all_grades else 0
+
+    def __eq__(self, other):
+        if not isinstance(other, Student):
+            return NotImplemented
+        return self.get_average_grade() == other.get_average_grade()
+
+    def __lt__(self, other):
+        if not isinstance(other, Student):
+            return NotImplemented
+        return self.get_average_grade() < other.get_average_grade()
+
+    def __gt__(self, other):
+        if not isinstance(other, Student):
+            return NotImplemented
+        return self.get_average_grade() > other.get_average_grade()
+
 
 class Mentor:
     def __init__(self, name, surname):
@@ -52,26 +69,38 @@ class Mentor:
         self.surname = surname
         self.courses_attached = []
 
-    def __str__(self):
-        return f"Имя: {self.name}\nФамилия: {self.surname}"
-
 
 class Lecturer(Mentor):
     def __init__(self, name, surname):
         super().__init__(name, surname)
         self.grades = {}
 
-    def get_average_grade(self):  # ДОБАВИТЬ ЭТОТ МЕТОД
-        all_grades = [grade for grades in self.grades.values() for grade in grades]
-        return sum(all_grades) / len(all_grades) if all_grades else 0
-
     def __str__(self):
-        avg_grade = self.get_average_grade()  # Использовать метод
+        avg_grade = self.get_average_grade()
         return (
             f"Имя: {self.name}\n"
             f"Фамилия: {self.surname}\n"
             f"Средняя оценка: {avg_grade:.1f}"
         )
+
+    def get_average_grade(self):
+        all_grades = [grade for grades in self.grades.values() for grade in grades]
+        return sum(all_grades) / len(all_grades) if all_grades else 0
+
+    def __eq__(self, other):
+        if not isinstance(other, Lecturer):
+            return NotImplemented
+        return self.get_average_grade() == other.get_average_grade()
+
+    def __lt__(self, other):
+        if not isinstance(other, Lecturer):
+            return NotImplemented
+        return self.get_average_grade() < other.get_average_grade()
+
+    def __gt__(self, other):
+        if not isinstance(other, Lecturer):
+            return NotImplemented
+        return self.get_average_grade() > other.get_average_grade()
 
 
 class Reviewer(Mentor):
@@ -89,7 +118,6 @@ class Reviewer(Mentor):
             return "Ошибка"
 
     def __str__(self):
-
         return f"Имя: {self.name}\n" f"Фамилия: {self.surname}"
 
 
