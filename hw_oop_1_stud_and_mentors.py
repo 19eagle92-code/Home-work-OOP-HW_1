@@ -21,9 +21,6 @@ class Student:
         else:
             return "Ошибка"
 
-    def add_courses(self, course_name):
-        self.finished_courses.append(course_name)
-
     def __str__(self):
         all_grades = []
         for course_grades in self.grades.values():
@@ -31,16 +28,15 @@ class Student:
         avg_grade = sum(all_grades) / len(all_grades) if all_grades else 0
         courses_in_progress_str = ", ".join(self.courses_in_progress)
         if self.finished_courses:
-            finished_courses_str = ", ".join(self.finished_courses)
+            finished_courses = ", ".join(self.finished_courses)
         else:
-            finished_courses_str = "Завершенных курсов нет"
-
+            finished_courses = "Завершенных курсов нет"
         return (
             f"Имя: {self.name}\n"
             f"Фамилия: {self.surname}\n"
             f"Средняя оценка за домашние задания: {avg_grade:.1f}\n"
             f"Курсы в процессе изучения: {courses_in_progress_str}\n"
-            f"Завершенные курсы: {finished_courses_str}"
+            f"Завершенные курсы: {finished_courses}"
         )
 
     def get_average_grade(self):
@@ -121,17 +117,66 @@ class Reviewer(Mentor):
         return f"Имя: {self.name}\n" f"Фамилия: {self.surname}"
 
 
-lecturer = Lecturer("Иван", "Иванов")
-reviewer = Reviewer("Пётр", "Петров")
-student = Student("Алёхина", "Ольга", "Ж")
-
-student.courses_in_progress += ["Python", "Java"]
-lecturer.courses_attached += ["Python", "C++"]
-reviewer.courses_attached += ["Python", "C++"]
+def avg_hw_grade(students, course):
+    grades = [grade for student in students for grade in student.grades.get(course, [])]
+    return sum(grades) / len(grades) if grades else 0
 
 
-print(student)
-print("===========")
-print(reviewer)
-print("===========")
-print(lecturer)
+def avg_lecture_grade(lecturers, course):
+    grades = [
+        grade for lecturer in lecturers for grade in lecturer.grades.get(course, [])
+    ]
+    return sum(grades) / len(grades) if grades else 0
+
+
+student_1 = Student("Кирилл", "Гмыря", "М")
+student_2 = Student("Кристина", "Смирнова", "Ж")
+
+lecturer_1 = Lecturer("Тимур", "Анвардинов")
+lecturer_2 = Lecturer("Марина", "Иванова")
+
+reviewer_1 = Reviewer("Александр", "Бардин")
+reviewer_2 = Reviewer("Анжелика", "Чайкина")
+
+student_1.courses_in_progress = ["Python", "Java"]
+student_2.courses_in_progress = ["Python", "C++"]
+
+student_1.finished_courses = ["Git"]
+student_2.finished_courses = []
+
+lecturer_1.courses_attached = ["Python", "Java"]
+lecturer_2.courses_attached = ["Python", "C++"]
+
+reviewer_1.courses_attached = ["Python", "Java"]
+reviewer_2.courses_attached = ["C++"]
+
+reviewer_1.rate_hw(student_1, "Python", 9)
+reviewer_1.rate_hw(student_1, "Java", 10)
+reviewer_1.rate_hw(student_2, "Python", 7)
+reviewer_2.rate_hw(student_2, "C++", 8)
+
+student_1.rate_lecture(lecturer_1, "Python", 9)
+student_1.rate_lecture(lecturer_1, "Java", 10)
+student_2.rate_lecture(lecturer_2, "Python", 8)
+student_2.rate_lecture(lecturer_2, "C++", 9)
+
+print("=== Студенты===")
+print(student_1)
+print(student_2)
+print("=== Лекторы===")
+print(lecturer_1)
+print(lecturer_2)
+print("=== Эксперты==")
+print(reviewer_1)
+print(reviewer_2)
+
+print("\n=== Сравнение ===")
+print(f"student_1 > student_2: {student_1 > student_2}")
+print(f"student_1 < student_2: {student_1 < student_2}")
+print(f"student_1 == student_2: {student_1 == student_2}")
+
+print("\n=== Средние оценки ===")
+students = [student_1, student_2]
+lecturers = [lecturer_1, lecturer_2]
+print(f"Средняя оценка за ДЗ по Python: {avg_hw_grade(students, 'Python'):.1f}")
+print(f"Средняя за лекции по Python: {avg_lecture_grade(lecturers, 'Python'):.1f}")
